@@ -1,0 +1,35 @@
+title: ClickFix - exécution d'une DLL depuis un partage WebDAV distant
+id: fa63264d-a43b-4d34-83d0-b7c2dca22b34
+status: experimental
+description: |
+  Variante ClickFix sans PowerShell : cmd monte un partage WebDAV sur Internet
+  (pushd \\hote@SSL\...) puis rundll32 charge une DLL depuis ce partage. Aucune
+  URL http dans la commande, ce qui contourne les règles basées sur les
+  téléchargements PowerShell.
+references:
+  - https://attack.mitre.org/techniques/T1204/004/
+author: Marie Gomez
+date: 2026-10-31
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.defense-evasion
+  - attack.t1218.011
+  - attack.command-and-control
+  - attack.t1071.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_webdav:
+    CommandLine|contains: '@SSL\'
+  selection_exec:
+    CommandLine|contains:
+      - 'rundll32'
+      - 'pushd'
+      - 'regsvr32'
+      - 'mshta'
+  condition: all of selection_*
+falsepositives:
+  - Accès légitime à un partage WebDAV (SharePoint on-premise) suivi d'un rundll32 (rare)
+level: high

@@ -137,6 +137,22 @@ in(field=#event_simpleName, values=["ProcessRollup2","ProcessBlocked"])
 | table([@timestamp, cid, aid, ParentBaseFileName, CommandLine], limit=200)
 ```
 
+## 10. ClickFix variante WebDAV et DLL déguisée lancée par rundll32
+
+```
+in(field=#event_simpleName, values=["ProcessRollup2","ProcessBlocked"])
+| CommandLine=/@SSL\\/i
+| CommandLine=/(rundll32|pushd|regsvr32|mshta)/i
+| groupBy([cid], function=[count(), collect([CommandLine], limit=20)])
+```
+
+```
+in(field=#event_simpleName, values=["ProcessRollup2","ProcessBlocked"])
+| CommandLine=/rundll32(\.exe)?"?\s+"?[^,\s"]+\.\w+"?\s*,\s*#\d+/i
+| CommandLine!=/\.(dll|cpl|ocx)"?\s*,\s*#\d+/i
+| groupBy([cid], function=[count(), collect([CommandLine], limit=20)])
+```
+
 ---
 
 ## Export anonymisé pour une fiche

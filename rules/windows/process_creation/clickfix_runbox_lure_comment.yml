@@ -1,0 +1,37 @@
+title: ClickFix - commande Win+R avec faux message de vérification
+id: 25afb146-45fe-4728-8e37-9715904a0987
+status: experimental
+description: |
+  Commande lancée depuis la boîte Exécuter (parent explorer.exe) et suffixée d'un
+  commentaire leurre. La boîte Exécuter n'affiche que la fin de la chaîne : la
+  victime voit le faux message de vérification, pas la commande. Signature typique
+  des campagnes ClickFix / FakeCaptcha.
+references:
+  - https://attack.mitre.org/techniques/T1204/004/
+author: Marie Gomez
+date: 2026-10-31
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.t1059.001
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\explorer.exe'
+  selection_comment:
+    CommandLine|contains: '#'
+  selection_lure:
+    CommandLine|contains:
+      - 'verif'
+      - 'vérif'
+      - 'captcha'
+      - 'robot'
+      - 'human'
+      - 'humain'
+      - 'press enter'
+  condition: all of selection_*
+falsepositives:
+  - Peu probable
+level: high

@@ -1,0 +1,42 @@
+title: ClickFix - téléchargement PowerShell lancé depuis Win+R
+id: 8300f52c-a5ad-4ac9-93c7-15a8b135dbad
+status: experimental
+description: |
+  PowerShell lancé directement par explorer.exe avec une fonction de téléchargement.
+  Couvre les variantes ClickFix sans commentaire leurre. Plus large que la règle
+  clickfix_runbox_lure_comment, donc à surveiller pour les faux positifs.
+references:
+  - https://attack.mitre.org/techniques/T1204/004/
+author: Marie Gomez
+date: 2026-10-31
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.t1059.001
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\explorer.exe'
+  selection_img:
+    - Image|endswith:
+        - '\powershell.exe'
+        - '\pwsh.exe'
+    - OriginalFileName:
+        - 'PowerShell.EXE'
+        - 'pwsh.dll'
+  selection_cradle:
+    CommandLine|contains:
+      - 'DownloadString'
+      - 'Net.WebClient'
+      - 'Invoke-WebRequest'
+      - 'Invoke-RestMethod'
+      - 'iwr '
+      - 'irm '
+  condition: all of selection_*
+falsepositives:
+  - Administrateur lançant un script distant depuis Win+R
+level: high

@@ -1,0 +1,24 @@
+title: <Titre court et explicite>
+id: <uuid4>
+status: experimental   # experimental → test → stable
+description: <Ce que la règle détecte et pourquoi c'est suspect>
+references:
+  - <lien>
+author: Marie Gomez
+date: <AAAA-MM-JJ>
+modified: <AAAA-MM-JJ>
+tags:
+  - attack.<tactique>
+  - attack.<tXXXX.XXX>
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_xxx:
+    Champ|modificateur: valeur
+  filter_legit:
+    Champ: valeur légitime connue
+  condition: all of selection_* and not filter_legit
+falsepositives:
+  - <cas légitimes connus>
+level: <low|medium|high|critical>

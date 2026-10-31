@@ -18,6 +18,7 @@ detection-rules/
 │   ├── falcon/                   # requêtes Advanced Event Search (LogScale)
 │   └── cortex/                   # requêtes XQL
 └── fiches/                       # une fiche par technique, nommée <ID MITRE>-<nom>.md
+                                  # + faux-positifs.md : cas légitimes connus
 ```
 
 ## Process pour une nouvelle technique

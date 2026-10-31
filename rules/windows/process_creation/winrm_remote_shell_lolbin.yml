@@ -1,0 +1,41 @@
+title: Commande distante WinRM lançant un binaire détournable
+id: 13ab79b5-d839-4727-8313-69b9ec7dd6f8
+status: experimental
+description: |
+  Shell distant WinRM (winrshost.exe / wsmprovhost.exe) qui lance cmd ou PowerShell avec
+  un binaire souvent détourné (MSBuild, certutil, rundll32, regsvr32, mshta).
+  Indique un mouvement latéral suivi d'une exécution furtive.
+references:
+  - https://attack.mitre.org/techniques/T1021/006/
+author: Marie Gomez
+date: 2026-10-31
+tags:
+  - attack.lateral-movement
+  - attack.t1021.006
+  - attack.defense-evasion
+  - attack.t1218
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith:
+      - '\winrshost.exe'
+      - '\wsmprovhost.exe'
+  selection_img:
+    Image|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_lolbin:
+    CommandLine|contains:
+      - 'msbuild'
+      - 'certutil'
+      - 'rundll32'
+      - 'regsvr32'
+      - 'mshta'
+      - ':~'   # sous-chaîne de variable d'environnement (obfuscation)
+  condition: all of selection_*
+falsepositives:
+  - Scripts d'administration à distance utilisant ces binaires
+level: medium

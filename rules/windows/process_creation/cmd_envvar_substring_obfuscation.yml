@@ -1,0 +1,24 @@
+title: Ligne de commande obfusquée par sous-chaînes de variables d'environnement
+id: 5b7e4222-7e90-4510-97b0-9e9d433e25b0
+status: experimental
+description: |
+  Commande qui reconstruit des noms de binaires ou de chemins caractère par caractère
+  avec des sous-chaînes de variables d'environnement (%ProgramFiles:~1,-20%).
+  Au moins trois occurrences dans la même ligne. Aucun usage administratif courant.
+references:
+  - https://attack.mitre.org/techniques/T1027/010/
+author: Marie Gomez
+date: 2026-10-31
+tags:
+  - attack.defense-evasion
+  - attack.t1027.010
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    CommandLine|re: '(%\w+(\(x86\))?:~-?\d+(,-?\d+)?%.*){3,}'
+  condition: selection
+falsepositives:
+  - Scripts batch anciens manipulant des chaînes (rare, à exclure au cas par cas)
+level: high

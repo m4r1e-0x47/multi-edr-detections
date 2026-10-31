@@ -1,0 +1,36 @@
+title: Installeur MSI au nom de document lancé par l'utilisateur
+id: 9e120b06-b6f6-4367-bcdf-8ce29d6541bb
+status: experimental
+description: |
+  msiexec /i lancé par double-clic sur un fichier .msi dont le nom évoque un document
+  administratif (convocation, facture, devis...). Les vrais installeurs portent un nom
+  de logiciel et un numéro de version : un MSI nommé comme un courrier est un leurre.
+references:
+  - https://attack.mitre.org/techniques/T1218/007/
+author: Marie Gomez
+date: 2026-10-31
+tags:
+  - attack.execution
+  - attack.t1204.002
+  - attack.defense-evasion
+  - attack.t1218.007
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\explorer.exe'
+  selection_img:
+    - Image|endswith: '\msiexec.exe'
+    - OriginalFileName: 'msiexec.exe'
+  selection_install:
+    CommandLine|contains: '/i '
+  selection_lure:
+    CommandLine|re: '(?i)\\[^\\]*\b(convocation|facture|invoice|devis|commande|paiement|payment|courrier|document|scan|contrat|avis|relance|remboursement|bon[ _-]de)\b[^\\]*\.msi'
+  filter_version:
+    # un vrai installeur porte un numéro de version dans son nom
+    CommandLine|re: '\\[^\\]*\d+\.\d+[^\\]*\.msi'
+  condition: all of selection_* and not filter_version
+falsepositives:
+  - Logiciel métier dont le nom contient un de ces mots (à exclure par nom)
+level: medium

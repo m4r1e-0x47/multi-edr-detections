@@ -1,0 +1,30 @@
+title: Certutil utilisé pour télécharger un fichier
+id: 8f017767-1576-4b49-bb82-31af776d6b5c
+status: experimental
+description: certutil.exe détourné pour récupérer un fichier distant (urlcache ou verifyctl avec une URL).
+references:
+  - https://attack.mitre.org/techniques/T1105/
+author: Marie Gomez
+date: 2026-10-31
+tags:
+  - attack.command-and-control
+  - attack.t1105
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    - Image|endswith: '\certutil.exe'
+    - OriginalFileName: 'CertUtil.exe'
+  selection_cli:
+    CommandLine|contains:
+      - 'urlcache'
+      - 'verifyctl'
+  selection_url:
+    CommandLine|contains:
+      - 'http://'
+      - 'https://'
+  condition: all of selection_*
+falsepositives:
+  - Scripts d'administration légitimes (rare)
+level: high

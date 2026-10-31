@@ -1,0 +1,33 @@
+title: Raccourci piégé - script lancé avec ouverture d'un document leurre
+id: 28c3697a-e4a6-4578-bcdf-95a97132e6cb
+status: experimental
+description: |
+  cmd.exe lancé depuis l'Explorateur (double-clic sur un raccourci) qui démarre un
+  script (wsf, vbs, js...) puis ouvre un vrai document pour rassurer l'utilisateur.
+  Mode opératoire typique des vers USB qui remplacent les documents d'une clé par
+  des raccourcis du même nom.
+references:
+  - https://attack.mitre.org/techniques/T1091/
+author: Marie Gomez
+date: 2026-10-31
+tags:
+  - attack.initial-access
+  - attack.t1091
+  - attack.execution
+  - attack.t1204.002
+  - attack.t1059.005
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_parent:
+    ParentImage|endswith: '\explorer.exe'
+  selection_img:
+    - Image|endswith: '\cmd.exe'
+    - OriginalFileName: 'Cmd.Exe'
+  selection_cli:
+    CommandLine|re: '(?i)start\s+\S+\.(wsf|vbs|vbe|js|jse|hta|bat|cmd)\b.*&\s*start'
+  condition: all of selection_*
+falsepositives:
+  - Peu probable
+level: high

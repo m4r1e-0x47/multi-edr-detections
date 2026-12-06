@@ -1,0 +1,43 @@
+title: ClickFix - commande LOLBin collée dans la boîte Exécuter (RunMRU)
+id: f1c10a30-d29b-4592-88e5-59d18329038b
+status: experimental
+description: |
+  Détecte une commande lancee depuis la boite Exécuter (Win+R) qui appelle un binaire
+  souvent utilisé par les campagnes ClickFix / fausse vérification CAPTCHA
+  (PowerShell, mshta, curl, cmd, rundll32...). La valeur est écrite dans RunMRU par explorer.exe.
+references:
+  - https://attack.mitre.org/techniques/T1204/004/
+author: Marie Gomez
+date: 2026-12-06
+tags:
+  - attack.execution
+  - attack.t1204.004
+  - attack.t1059.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  sysmon_registry_set:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 13
+  selection_key:
+    TargetObject|contains: '\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU\'
+  selection_lolbin:
+    Details|contains:
+      - 'powershell'
+      - 'pwsh'
+      - 'mshta'
+      - 'curl'
+      - 'cmd /c'
+      - 'cmd.exe /c'
+      - 'rundll32'
+      - 'msiexec'
+      - 'bitsadmin'
+      - 'certutil'
+  filter_mrulist:
+    TargetObject|endswith: '\MRUList'
+  condition: sysmon_registry_set and selection_key and selection_lolbin and not filter_mrulist
+falsepositives:
+  - Administrateurs qui lancent PowerShell ou cmd depuis Win+R (à filtrer par population)
+level: high
+ruletype: Sigma

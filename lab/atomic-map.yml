@@ -1,0 +1,19 @@
+# Relie chaque règle au test du labo purple qui doit la déclencher (campagnes du dossier lab-purple/campaigns, champ order)
+- rule: rules/windows/registry_set/clickfix_runmru_lolbin.yml
+  wazuh_rule_id: 100100
+  hayabusa_rule: backends/hayabusa/clickfix_runmru_lolbin.yml
+  technique: T1204.004
+  test: campagne-01 / test 1 (custom ClickFix RunMRU)
+  expected: alerte Wazuh niveau 12 + detection Hayabusa
+- rule: rules/windows/process_creation/systeminfo_from_interpreter.yml
+  wazuh_rule_id: 100110
+  hayabusa_rule: backends/hayabusa/systeminfo_from_interpreter.yml
+  technique: T1082
+  test: campagne-01 / test 5 (Atomic "System Information Discovery")
+  expected: alerte Wazuh niveau 7 + detection Hayabusa
+- rule: rules/windows/process_creation/schtasks_create.yml
+  wazuh_rule_id: 100111
+  hayabusa_rule: backends/hayabusa/schtasks_create.yml
+  technique: T1053.005
+  test: campagne-01 / test 7 (Atomic "Scheduled task Local")
+  expected: alerte Wazuh niveau 8 + detection Hayabusa

@@ -13,7 +13,10 @@ detection-rules/
 │   └── regle-sigma.yml           # modèle de règle Sigma
 ├── rules/
 │   └── windows/
-│       └── process_creation/     # une règle Sigma par fichier .yml
+│       ├── process_creation/     # une règle Sigma par fichier .yml
+│       └── registry_set/
+├── backends/                     # traductions Hayabusa et Wazuh des règles Sigma
+├── lab/                          # labo purple : correspondance règle ↔ test, résultats des campagnes
 ├── hunting/
 │   ├── falcon/                   # requêtes Advanced Event Search (LogScale)
 │   └── cortex/                   # requêtes XQL

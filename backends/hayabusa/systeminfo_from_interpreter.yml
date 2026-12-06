@@ -1,0 +1,36 @@
+title: Découverte système - systeminfo lancé par un interpréteur de commandes
+id: 69ce4154-f4fb-48e3-b971-ccaf28106a76
+status: experimental
+description: |
+  Détecte systeminfo.exe lancé par cmd, PowerShell ou un moteur de script. Les infostealers
+  et les operateurs l'utilisent juste après l'accès initial pour profiler le poste (T1082).
+references:
+  - https://attack.mitre.org/techniques/T1082/
+author: Marie Gomez
+date: 2026-12-06
+tags:
+  - attack.discovery
+  - attack.t1082
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  sysmon_process_creation:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+  selection_img:
+    - Image|endswith: '\systeminfo.exe'
+    - OriginalFileName: 'sysinfo.exe'
+  selection_parent:
+    ParentImage|endswith:
+      - '\cmd.exe'
+      - '\powershell.exe'
+      - '\pwsh.exe'
+      - '\wscript.exe'
+      - '\cscript.exe'
+      - '\mshta.exe'
+  condition: sysmon_process_creation and all of selection_*
+falsepositives:
+  - Scripts d'inventaire et administrateurs (à filtrer par compte ou par parent connu)
+level: medium
+ruletype: Sigma

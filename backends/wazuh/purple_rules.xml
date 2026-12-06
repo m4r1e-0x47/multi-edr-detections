@@ -1,0 +1,45 @@
+<!--
+  Regles Wazuh du labo purple. Les {{SYSMON_EIDxx}} sont remplaces au chargement
+  par l'id de la regle Wazuh de base qui regroupe cet Event ID Sysmon
+  (tools/render_wazuh_rules.py), pour rester valides si le ruleset change.
+  Plage d'id reservee : 100100-100199
+-->
+<group name="purple,windows,sysmon,">
+
+  <!-- Traduction de rules/windows/registry_set/clickfix_runmru_lolbin.yml -->
+  <rule id="100100" level="12">
+    <if_sid>{{SYSMON_EID13}}</if_sid>
+    <!-- Wazuh double les antislashs des champs eventdata : \\\\ dans la regex = un \ dans le registre (comme les regles 0860-sysmon_id_13.xml) -->
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\\\Explorer\\\\RunMRU\\\\(?!MRUList)</field>
+    <field name="win.eventdata.details" type="pcre2">(?i)(powershell|pwsh|mshta|curl|cmd(\.exe)? /c|rundll32|msiexec|bitsadmin|certutil)</field>
+    <description>ClickFix : commande LOLBin collee dans Executer (RunMRU) : $(win.eventdata.details)</description>
+    <mitre>
+      <id>T1204.004</id>
+      <id>T1059.001</id>
+    </mitre>
+  </rule>
+
+  <!-- Traduction de rules/windows/process_creation/systeminfo_from_interpreter.yml
+       Parents : regle de base Sysmon 1, et 92032 (cmd /c) qui capte sinon l'evenement au niveau 3 -->
+  <rule id="100110" level="7">
+    <if_sid>{{SYSMON_EID1}}, 92032</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\\\systeminfo\.exe$</field>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\\\(cmd|powershell|pwsh|wscript|cscript|mshta)\.exe$</field>
+    <description>Decouverte systeme : systeminfo lance par $(win.eventdata.parentImage)</description>
+    <mitre>
+      <id>T1082</id>
+    </mitre>
+  </rule>
+
+  <!-- Traduction de rules/windows/process_creation/schtasks_create.yml -->
+  <rule id="100111" level="8">
+    <if_sid>{{SYSMON_EID1}}, 92032</if_sid>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\\\schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)[/-]create\b</field>
+    <description>Persistance : tache planifiee creee avec schtasks : $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+  </rule>
+
+</group>

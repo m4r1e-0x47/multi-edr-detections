@@ -1,0 +1,33 @@
+title: Persistance - création de tâche planifiée avec schtasks
+id: ba0d960c-93fd-4a90-90b9-49992ea145b0
+status: experimental
+description: |
+  Détecte la création d'une tâche planifiée par schtasks.exe (T1053.005), technique de
+  persistance courante après une infection par ClickFix ou un infostealer.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: Marie Gomez
+date: 2026-12-06
+tags:
+  - attack.persistence
+  - attack.execution
+  - attack.t1053.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  sysmon_process_creation:
+    Channel: Microsoft-Windows-Sysmon/Operational
+    EventID: 1
+  selection_img:
+    - Image|endswith: '\schtasks.exe'
+    - OriginalFileName: 'schtasks.exe'
+  selection_cli:
+    CommandLine|contains:
+      - '/create'
+      - '-create'
+  condition: sysmon_process_creation and all of selection_*
+falsepositives:
+  - Installeurs et outils d'administration qui créent des tâches (à filtrer par parent ou par nom de tache)
+level: medium
+ruletype: Sigma
